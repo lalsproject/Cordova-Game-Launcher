@@ -39,8 +39,19 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      # Runner "ubuntu-latest" GitHub SUDAH punya Android SDK terpasang
+      # (lihat $ANDROID_HOME / $ANDROID_SDK_ROOT). Kita tidak pakai
+      # android-actions/setup-android@v3 karena action itu mencoba install
+      # paket "tools" lama yang sudah dihapus Google dari repository SDK,
+      # sehingga selalu gagal (`Warning: Failed to find package 'tools'`).
+      # Cukup terima lisensi & pastikan platform/build-tools yang dibutuhkan
+      # sudah terpasang.
+      - name: Terima lisensi & siapkan Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Install Cordova CLI
         run: npm install -g cordova
