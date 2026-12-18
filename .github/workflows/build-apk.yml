@@ -39,19 +39,8 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      # Runner "ubuntu-latest" GitHub SUDAH punya Android SDK terpasang
-      # (lihat $ANDROID_HOME / $ANDROID_SDK_ROOT). Kita tidak pakai
-      # android-actions/setup-android@v3 karena action itu mencoba install
-      # paket "tools" lama yang sudah dihapus Google dari repository SDK,
-      # sehingga selalu gagal (`Warning: Failed to find package 'tools'`).
-      # Cukup terima lisensi & pastikan platform/build-tools yang dibutuhkan
-      # sudah terpasang.
-      - name: Terima lisensi & siapkan Android SDK
-        run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
       - name: Install Cordova CLI
         run: npm install -g cordova
@@ -106,13 +95,12 @@ jobs:
             cordova build android --debug
           fi
 
-      - name: Daftar APK hasil build (universal + per-ABI, termasuk armv7)
+      - name: Cari file APK hasil build
+        id: find_apk
         run: |
-          echo "Semua APK yang dihasilkan:"
-          find platforms/android/app/build/outputs/apk -name "*.apk" -exec ls -lh {} \;
-          echo ""
-          echo "APK khusus armv7 (armeabi-v7a), kalau ada:"
-          find platforms/android/app/build/outputs/apk -iname "*armeabi-v7a*.apk" -exec ls -lh {} \;
+          APK_PATH=$(find platforms/android/app/build/outputs/apk -name "*.apk" | head -n 1)
+          echo "apk_path=$APK_PATH" >> "$GITHUB_OUTPUT"
+          echo "Ditemukan: $APK_PATH"
 
       - name: Upload APK sebagai artifact
         uses: actions/upload-artifact@v4
