@@ -1,0 +1,17 @@
+{
+  "name": "cordova-plugin-game-launcher",
+  "version": "1.0.0",
+  "description": "Membuka game HTML5 lokal lewat Activity+WebView khusus dengan asset server case-insensitive, layar error, dan shim Cordova.",
+  "cordova": {
+    "id": "cordova-plugin-game-launcher",
+    "platforms": [
+      "android"
+    ]
+  },
+  "keywords": [
+    "cordova",
+    "game-launcher",
+    "ecosystem:cordova"
+  ],
+  "license": "Apache-2.0"
+}

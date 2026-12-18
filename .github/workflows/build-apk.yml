@@ -111,7 +111,7 @@ jobs:
         run: cordova platform add android
 
       - name: Pasang plugin GameLauncher
-        run: cordova plugin add plugins/cordova-plugin-game-launcher
+        run: cordova plugin add ./plugin-src/cordova-plugin-game-launcher --nosave
 
       - name: Build APK (${{ github.event.inputs.build_type || 'debug' }})
         run: |

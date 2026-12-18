@@ -1,0 +1,21 @@
+// Dimasukkan otomatis ke build Android lewat
+// <framework custom="true" type="gradleReference"> di plugin.xml.
+//
+// Proyek ini TIDAK punya kode native/NDK (murni Java + WebView + JS), jadi
+// APK-nya architecture-independent dan jalan di armv7, arm64, x86, x86_64.
+//
+// Workflow menghasilkan APK per-ABI (termasuk app-armeabi-v7a-debug.apk)
+// selain APK universal.
+//
+// CATATAN: jangan menambahkan ndk { abiFilters ... } di sini. Gradle/AGP
+// menolak abiFilters bersamaan dengan splits.abi ("Conflicting configuration").
+android {
+    splits {
+        abi {
+            enable true
+            reset()
+            include "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
+            universalApk true
+        }
+    }
+}

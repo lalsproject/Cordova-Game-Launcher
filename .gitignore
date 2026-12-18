@@ -16,3 +16,6 @@ game_asset.zip
 
 # manifest otomatis (dibuat ulang tiap build)
 www/js/games.json
+
+# hasil instalasi plugin oleh Cordova (sumber plugin ada di plugin-src/)
+plugins/cordova-plugin-game-launcher/

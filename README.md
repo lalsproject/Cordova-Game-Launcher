@@ -26,7 +26,7 @@ lals-game-hub/
 │   ├── js/games.json              # manifest game, DIGENERATE OTOMATIS
 │   └── games/                     # folder game hasil ekstrak zip (per-game)
 │       └── <game-id>/index.html
-├── plugins/cordova-plugin-game-launcher/
+├── plugin-src/cordova-plugin-game-launcher/
 │   ├── plugin.xml
 │   ├── www/gameLauncher.js        # jembatan JS -> native
 │   └── src/android/
@@ -159,7 +159,7 @@ npm install
 node scripts/generate-manifest.js
 
 cordova platform add android
-cordova plugin add plugins/cordova-plugin-game-launcher
+cordova plugin add plugin-src/cordova-plugin-game-launcher
 cordova run android
 ```
 
@@ -175,7 +175,7 @@ npx http-server www -p 8080
 
 - **Nama app / package id**: edit `config.xml` (`<widget id="...">`,
   `<name>`), lalu sesuaikan package Java di
-  `plugins/cordova-plugin-game-launcher` kalau package id-nya diganti.
+  `plugin-src/cordova-plugin-game-launcher` kalau package id-nya diganti.
 - **Warna/tema launcher**: edit `www/css/style.css` (variabel di `:root`).
 - **Icon tiap game**: taruh `icon.png` di folder game masing-masing
   (`www/games/<id>/icon.png`), otomatis terbaca saat generate manifest.
