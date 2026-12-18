@@ -1,20 +1,17 @@
 {
-  "name": "lals-game-hub",
-  "displayName": "Lals Game Hub",
+  "name": "cordova-plugin-game-launcher",
   "version": "1.0.0",
-  "description": "Launcher kumpulan game HTML5 berbasis Cordova",
-  "private": true,
-  "scripts": {
-    "generate:manifest": "node scripts/generate-manifest.js",
-    "android": "cordova run android",
-    "build:android": "cordova build android"
-  },
+  "description": "Membuka game HTML5 lokal lewat Activity+WebView khusus dengan asset server case-insensitive, layar error, dan shim Cordova.",
   "cordova": {
+    "id": "cordova-plugin-game-launcher",
     "platforms": [
       "android"
     ]
   },
-  "devDependencies": {
-    "cordova-android": "^12.0.1"
-  }
+  "keywords": [
+    "cordova",
+    "game-launcher",
+    "ecosystem:cordova"
+  ],
+  "license": "Apache-2.0"
 }
