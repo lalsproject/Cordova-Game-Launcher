@@ -39,8 +39,35 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      # Runner "ubuntu-latest" GitHub SUDAH punya Android SDK terpasang
+      # (lihat $ANDROID_HOME / $ANDROID_SDK_ROOT). Kita tidak pakai
+      # android-actions/setup-android@v3 karena action itu mencoba install
+      # paket "tools" lama yang sudah dihapus Google dari repository SDK,
+      # sehingga selalu gagal (`Warning: Failed to find package 'tools'`).
+      # Cukup terima lisensi & pastikan platform/build-tools yang dibutuhkan
+      # sudah terpasang.
+      - name: Terima lisensi & siapkan Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+
+          SDKMANAGER_BIN=$(find "$ANDROID_HOME/cmdline-tools" -maxdepth 2 -name sdkmanager -type f 2>/dev/null | sort -r | head -n 1)
+
+          if [ -z "$SDKMANAGER_BIN" ]; then
+            echo "sdkmanager tidak ditemukan di cmdline-tools, download cmdline-tools baru..."
+            curl -fL -o /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+            mkdir -p "$ANDROID_HOME/cmdline-tools"
+            unzip -o -q /tmp/cmdline-tools.zip -d "$ANDROID_HOME/cmdline-tools"
+            mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+            SDKMANAGER_BIN="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          fi
+
+          echo "Pakai sdkmanager: $SDKMANAGER_BIN"
+          SDKMANAGER_DIR=$(dirname "$SDKMANAGER_BIN")
+          echo "$SDKMANAGER_DIR" >> "$GITHUB_PATH"
+
+          yes | "$SDKMANAGER_BIN" --licenses > /dev/null || true
+          "$SDKMANAGER_BIN" --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Install Cordova CLI
         run: npm install -g cordova
@@ -64,7 +91,6 @@ jobs:
           unzip -o -q game_asset.zip -d www/games_raw
 
           SRC="www/games_raw"
-          # Kalau isi zip dibungkus 1 folder tunggal, "naikkan" isinya
           TOP_COUNT=$(find "$SRC" -mindepth 1 -maxdepth 1 | wc -l)
           if [ "$TOP_COUNT" = "1" ]; then
             ONLY=$(find "$SRC" -mindepth 1 -maxdepth 1)
@@ -95,12 +121,13 @@ jobs:
             cordova build android --debug
           fi
 
-      - name: Cari file APK hasil build
-        id: find_apk
+      - name: Daftar APK hasil build (universal + per-ABI, termasuk armv7)
         run: |
-          APK_PATH=$(find platforms/android/app/build/outputs/apk -name "*.apk" | head -n 1)
-          echo "apk_path=$APK_PATH" >> "$GITHUB_OUTPUT"
-          echo "Ditemukan: $APK_PATH"
+          echo "Semua APK yang dihasilkan:"
+          find platforms/android/app/build/outputs/apk -name "*.apk" -exec ls -lh {} \;
+          echo ""
+          echo "APK khusus armv7 (armeabi-v7a), kalau ada:"
+          find platforms/android/app/build/outputs/apk -iname "*armeabi-v7a*.apk" -exec ls -lh {} \;
 
       - name: Upload APK sebagai artifact
         uses: actions/upload-artifact@v4
