@@ -1,0 +1,20 @@
+{
+  "name": "lals-game-hub",
+  "displayName": "Lals Game Hub",
+  "version": "1.0.0",
+  "description": "Launcher kumpulan game HTML5 berbasis Cordova",
+  "private": true,
+  "scripts": {
+    "generate:manifest": "node scripts/generate-manifest.js",
+    "android": "cordova run android",
+    "build:android": "cordova build android"
+  },
+  "cordova": {
+    "platforms": [
+      "android"
+    ]
+  },
+  "devDependencies": {
+    "cordova-android": "^12.0.1"
+  }
+}

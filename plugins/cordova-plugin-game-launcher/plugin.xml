@@ -1,0 +1,39 @@
+<?xml version='1.0' encoding='utf-8'?>
+<plugin xmlns="http://apache.org/cordova/ns/plugins/1.0"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    id="cordova-plugin-game-launcher"
+    version="1.0.0">
+
+    <name>GameLauncher</name>
+    <description>Membuka game HTML5 lokal lewat Activity+WebView khusus dengan asset server case-insensitive, layar error, dan shim Cordova.</description>
+    <license>Apache-2.0</license>
+
+    <js-module src="www/gameLauncher.js" name="GameLauncher">
+        <clobbers target="cordova.plugins.gameLauncher" />
+    </js-module>
+
+    <platform name="android">
+        <config-file target="res/xml/config.xml" parent="/*">
+            <feature name="GameLauncher">
+                <param name="android-package" value="com.lalskomputer.gamehub.GameLauncherPlugin" />
+            </feature>
+        </config-file>
+
+        <config-file target="AndroidManifest.xml" parent="/manifest/application">
+            <activity
+                android:name="com.lalskomputer.gamehub.GameActivity"
+                android:exported="false"
+                android:launchMode="singleTask"
+                android:configChanges="orientation|keyboardHidden|screenSize|screenLayout|smallestScreenSize"
+                android:hardwareAccelerated="true"
+                android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
+        </config-file>
+
+        <!-- Pastikan APK mendukung & bisa displit khusus untuk armv7 (armeabi-v7a), lihat isi file -->
+        <framework src="src/android/abi-support.gradle" custom="true" />
+
+        <source-file src="src/android/GameLauncherPlugin.java" target-dir="src/com/lalskomputer/gamehub" />
+        <source-file src="src/android/GameActivity.java" target-dir="src/com/lalskomputer/gamehub" />
+        <source-file src="src/android/AssetServer.java" target-dir="src/com/lalskomputer/gamehub" />
+    </platform>
+</plugin>

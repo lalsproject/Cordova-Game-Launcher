@@ -1,0 +1,18 @@
+node_modules/
+platforms/
+plugins/android.json
+plugins/ios.json
+plugins/fetch.json
+plugins/cordova-plugin-whitelist/
+.cordova/
+*.apk
+*.aab
+
+# Game yang diunduh otomatis saat CI/build, jangan ikut di-commit
+www/games/*
+!www/games/.gitkeep
+www/games_raw/
+game_asset.zip
+
+# manifest otomatis (dibuat ulang tiap build)
+www/js/games.json

@@ -1,0 +1,111 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      game_asset_url:
+        description: 'URL zip paket game (opsional, override default)'
+        required: false
+        default: ''
+      build_type:
+        description: 'Tipe build'
+        required: true
+        default: 'debug'
+        type: choice
+        options:
+          - debug
+          - release
+  push:
+    branches: [ main ]
+
+env:
+  DEFAULT_GAME_ASSET_URL: https://bic-new.lalskomputer.my.id/gg/assets/game_asset.zip
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Cordova CLI
+        run: npm install -g cordova
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Download paket game (zip)
+        run: |
+          URL="${{ github.event.inputs.game_asset_url }}"
+          if [ -z "$URL" ]; then
+            URL="${{ env.DEFAULT_GAME_ASSET_URL }}"
+          fi
+          echo "Mengunduh dari: $URL"
+          curl -fL --retry 3 -o game_asset.zip "$URL"
+
+      - name: Ekstrak game ke www/games
+        run: |
+          rm -rf www/games_raw
+          mkdir -p www/games_raw www/games
+          unzip -o -q game_asset.zip -d www/games_raw
+
+          SRC="www/games_raw"
+          # Kalau isi zip dibungkus 1 folder tunggal, "naikkan" isinya
+          TOP_COUNT=$(find "$SRC" -mindepth 1 -maxdepth 1 | wc -l)
+          if [ "$TOP_COUNT" = "1" ]; then
+            ONLY=$(find "$SRC" -mindepth 1 -maxdepth 1)
+            if [ -d "$ONLY" ]; then
+              SRC="$ONLY"
+            fi
+          fi
+
+          cp -r "$SRC"/. www/games/
+          rm -rf www/games_raw game_asset.zip
+          echo "Isi www/games setelah ekstrak:"
+          ls -la www/games | head -30
+
+      - name: Generate manifest games.json
+        run: node scripts/generate-manifest.js
+
+      - name: Tambah platform Android
+        run: cordova platform add android
+
+      - name: Pasang plugin GameLauncher
+        run: cordova plugin add plugins/cordova-plugin-game-launcher
+
+      - name: Build APK (${{ github.event.inputs.build_type || 'debug' }})
+        run: |
+          if [ "${{ github.event.inputs.build_type }}" = "release" ]; then
+            cordova build android --release
+          else
+            cordova build android --debug
+          fi
+
+      - name: Daftar APK hasil build (universal + per-ABI, termasuk armv7)
+        run: |
+          echo "Semua APK yang dihasilkan:"
+          find platforms/android/app/build/outputs/apk -name "*.apk" -exec ls -lh {} \;
+          echo ""
+          echo "APK khusus armv7 (armeabi-v7a), kalau ada:"
+          find platforms/android/app/build/outputs/apk -iname "*armeabi-v7a*.apk" -exec ls -lh {} \;
+
+      - name: Upload APK sebagai artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lals-game-hub-apk
+          path: platforms/android/app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
